@@ -1,4 +1,4 @@
-# Masrob – KOL Signal Bot für pump.fun
+# Pulse – KOL Signal Bot für pump.fun
 
 Der Bot beobachtet die Wallets von KOLs live auf pump.fun, rechnet für jeden KOL aus, wie viel Gewinn und Verlust seine abgeschlossenen Trades bringen, und schickt dir ein Telegram-Signal, wenn ein **profitabler** KOL einen Coin kauft. Verkauft dieser KOL später, bekommst du einen Exit-Hinweis.
 

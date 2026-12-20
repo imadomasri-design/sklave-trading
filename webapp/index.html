@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#090d0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Masrob">
-<title>Masrob</title>
-<meta name="description" content="Masrob – Live-Signale profitabler KOLs auf pump.fun und Krypto-Markt. Kein Finanzberater – do your own research.">
+<meta name="apple-mobile-web-app-title" content="Pulse">
+<title>Pulse</title>
+<meta name="description" content="Pulse – Live-Signale profitabler KOLs auf pump.fun und Krypto-Markt. Kein Finanzberater – do your own research.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
@@ -47,6 +47,8 @@
   .logo{display:flex;align-items:center;gap:10px;margin-right:auto}
   .mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--grad);color:#02110a;font:800 18px var(--disp);
     box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 6px 24px -4px rgba(61,255,154,.7)}
+  .mark svg path{stroke-dasharray:40 14;animation:beat 1.6s linear infinite}
+  @keyframes beat{to{stroke-dashoffset:-54}}
   .wordmark{font:800 21px var(--disp);letter-spacing:.5px;background:linear-gradient(90deg,#fff 30%,var(--green) 70%,var(--green2));-webkit-background-clip:text;background-clip:text;color:transparent}
   .pill{font:700 11px var(--mono);padding:7px 10px;border-radius:99px;background:var(--glass);border:1px solid var(--line);color:var(--muted);display:flex;gap:6px;align-items:center;letter-spacing:.5px}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
@@ -219,7 +221,7 @@
 <div class="app">
 <header>
   <div class="bar">
-    <div class="logo"><div class="mark">M</div><div class="wordmark">MASROB</div></div>
+    <div class="logo"><div class="mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#02110a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-9 1.8 3H22"/></svg></div><div class="wordmark">PULSE</div></div>
     <span class="demo" id="demo" hidden>DEMO</span>
     <div class="pill"><i class="dot" id="dot"></i><span id="conn">…</span></div>
     <button class="ib" id="sound" aria-label="Ton bei neuem Signal">🔕</button>
@@ -261,7 +263,7 @@ const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} }
 };
-let tab=store.get("masrob_tab")||"signals", filter="all", query="", searchOpen=false, data=null, err=null, needLogin=false;
+let tab=store.get("pulse_tab")||"signals", filter="all", query="", searchOpen=false, data=null, err=null, needLogin=false;
 let key=store.get("kol_key"), sound=store.get("kol_sound")==="1", seen=null;
 
 const $ = s => document.querySelector(s);
@@ -313,7 +315,7 @@ function choose(mint,label){
 }
 
 function match(...xs){ if(!query) return true; const q=query.toLowerCase(); return xs.some(x=>String(x||"").toLowerCase().includes(q)); }
-const footer = `<footer><span class="dyor">DYOR</span><br><b>Masrob ist kein Finanzberater</b> und gibt keine Anlage-, Steuer- oder Rechtsberatung.
+const footer = `<footer><span class="dyor">DYOR</span><br><b>Pulse ist kein Finanzberater</b> und gibt keine Anlage-, Steuer- oder Rechtsberatung.
   Alle Signale entstehen automatisch aus öffentlichen On-Chain-Daten und sind <b>keine Kaufempfehlung</b>.
   Memecoins sind extrem riskant – die meisten verlieren fast ihren ganzen Wert, oft innerhalb von Minuten.
   Vergangene Gewinne eines KOLs sagen nichts über zukünftige aus. <b>Do your own research</b> und investiere nur Geld, dessen Verlust du verkraften kannst.</footer>`;
@@ -416,8 +418,8 @@ function viewLive(){
 }
 
 function viewLogin(msg){
-  return `<div class="login"><div class="mark" style="margin:0 auto;width:52px;height:52px;font-size:24px;border-radius:15px">M</div>
-    <h3>Willkommen bei Masrob</h3><p>${esc(msg||"Gib dein Passwort ein.")}</p>
+  return `<div class="login"><div class="mark" style="margin:0 auto;width:52px;height:52px;border-radius:15px"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#02110a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 3-9 1.8 3H22"/></svg></div>
+    <h3>Willkommen bei Pulse</h3><p>${esc(msg||"Gib dein Passwort ein.")}</p>
     <form id="lf"><input name="k" type="password" placeholder="Passwort" autocomplete="current-password">
     <button class="btn" type="submit">Öffnen</button></form></div>`+footer;
 }
@@ -450,7 +452,7 @@ async function load(){
       else if(!r.ok){ err=j; data=null; }
       else { data=j; err=null; needLogin=false; }
     }
-  }catch(e){ if(!data) err={error:"Masrob ist gerade nicht erreichbar. Läuft der Bot noch auf deinem Mac?"}; }
+  }catch(e){ if(!data) err={error:"Pulse ist gerade nicht erreichbar. Läuft der Bot noch auf deinem Mac?"}; }
   if(data && seen && sound && data.signals.some(s=>s.kind==="buy"&&!seen.has(s.id))) beep();
   if(!(document.activeElement && document.activeElement.id==="q")) render();
   if(data) seen=new Set(data.signals.map(s=>s.id));
@@ -470,7 +472,7 @@ async function drawChart(){
       locale:"de_DE",timezone:"Europe/Berlin",hide_top_toolbar:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false});
   }catch(e){
     note.hidden=false;
-    note.innerHTML = DEMO ? "📈 Der Live-Chart von TradingView lädt nur auf deiner echten Masrob-Seite.<br><br>In dieser Vorschau sind keine externen Inhalte erlaubt."
+    note.innerHTML = DEMO ? "📈 Der Live-Chart von TradingView lädt nur auf deiner echten Pulse-Seite.<br><br>In dieser Vorschau sind keine externen Inhalte erlaubt."
                           : "Chart konnte nicht geladen werden. Prüfe deine Internetverbindung.";
   }
 }
@@ -499,7 +501,7 @@ window.M = {
   toggleSearch(){ searchOpen=!searchOpen; if(!searchOpen) query=""; haptic(); render(); if(searchOpen){ const q=$("#q"); q&&q.focus(); } }
 };
 document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>{
-  tab=b.dataset.tab; store.set("masrob_tab",tab); haptic(); scrollTo(0,0); render(); });
+  tab=b.dataset.tab; store.set("pulse_tab",tab); haptic(); scrollTo(0,0); render(); });
 const sb=$("#sound"); const paintSound=()=>{ sb.textContent=sound?"🔔":"🔕"; sb.classList.toggle("on",sound); };
 sb.onclick=()=>{ sound=!sound; store.set("kol_sound",sound?"1":"0"); paintSound(); if(sound) beep(); toast(sound?"Ton bei Signalen an":"Ton aus"); };
 paintSound();

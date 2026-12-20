@@ -3,7 +3,7 @@ Telegram-Mini-App (Dashboard) für den KOL Signal Bot.
 
 - Kleiner Webserver (aiohttp), der die Mini-App (webapp/index.html) und die Daten als JSON liefert.
 - Öffentliche HTTPS-Adresse über einen kostenlosen Cloudflare-Tunnel (cloudflared).
-- Setzt in Telegram den Menü-Button „📊 Masrob“ auf diese Adresse.
+- Setzt in Telegram den Menü-Button „📊 Pulse“ auf diese Adresse.
 - Nur Telegram-Nutzer aus "dashboard_user_ids" dürfen die Daten sehen (Prüfung der Telegram-Signatur).
 """
 
@@ -144,7 +144,7 @@ class Dashboard:
         token = self.cfg["telegram_bot_token"]
         if not token:
             return
-        body = {"menu_button": json.dumps({"type": "web_app", "text": "📊 Masrob", "web_app": {"url": url}})}
+        body = {"menu_button": json.dumps({"type": "web_app", "text": "📊 Pulse", "web_app": {"url": url}})}
 
         def call(method, data):
             req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}",
@@ -154,7 +154,7 @@ class Dashboard:
 
         try:
             await asyncio.to_thread(call, "setChatMenuButton", body)
-            log("Telegram: Button „📊 Masrob“ im privaten Chat mit dem Bot gesetzt.")
+            log("Telegram: Button „📊 Pulse“ im privaten Chat mit dem Bot gesetzt.")
             for uid in self.allowed:
                 try:
                     await asyncio.to_thread(call, "setChatMenuButton", {**body, "chat_id": uid})
