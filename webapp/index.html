@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>KOL Signale</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#0b0f0d; --card:#121915; --card2:#18211c; --line:#223029;
+    --text:#e8f2ec; --muted:#7f948a; --green:#2bd97c; --green-d:#123f28;
+    --red:#ff5a6a; --red-d:#43161c; --gold:#f5c451;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+  body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 80%,transparent);padding:14px 16px 6px}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  h1{font-size:19px;margin:0;letter-spacing:-.3px}
+  h1 span{color:var(--green)}
+  .pill{font:600 12px var(--mono);padding:5px 9px;border-radius:99px;background:var(--card2);color:var(--muted);display:flex;gap:6px;align-items:center}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(43,217,124,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(43,217,124,0)}100%{box-shadow:0 0 0 0 rgba(43,217,124,0)}}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+  .stat b{display:block;font:700 17px var(--mono)}
+  .stat small{color:var(--muted);font-size:11px}
+  nav{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+  nav button{flex:1;border:0;background:none;color:var(--muted);font:600 14px inherit;padding:8px;border-radius:9px}
+  nav button.act{background:var(--card2);color:var(--text)}
+  main{padding:6px 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0;position:relative;overflow:hidden}
+  .card.buy{border-left:3px solid var(--green)} .card.exit{border-left:3px solid var(--red)}
+  .head{display:flex;gap:11px;align-items:center}
+  .ava{width:42px;height:42px;border-radius:12px;background:var(--card2);flex:none;object-fit:cover;display:grid;place-items:center;font-weight:800;color:var(--muted)}
+  .ttl{flex:1;min-width:0}
+  .ttl b{font-size:16px} .ttl .nm{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{font:700 11px var(--mono);padding:3px 7px;border-radius:6px}
+  .tag.buy{background:var(--green-d);color:var(--green)} .tag.exit{background:var(--red-d);color:var(--red)}
+  .ago{color:var(--muted);font:12px var(--mono);text-align:right;margin-top:3px}
+  .mc{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+  .mc .lbl{color:var(--muted);font-size:12px;width:100%}
+  .mc .v{font:800 24px var(--mono);letter-spacing:-.5px}
+  .mc .arrow{color:var(--muted)}
+  .chg{font:700 14px var(--mono);padding:2px 7px;border-radius:7px}
+  .up{color:var(--green);background:var(--green-d)} .down{color:var(--red);background:var(--red-d)}
+  .ca{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:9px 11px;font:13px var(--mono);color:var(--muted);cursor:pointer}
+  .ca span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+  .ca:active{background:var(--card2)}
+  .kols{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+  .kol{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .kol b{color:var(--text);font-weight:600}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .btn{border:0;border-radius:11px;padding:11px;font:700 14px inherit;color:#04140b;background:var(--green)}
+  .btn.sec{background:var(--card2);color:var(--text)}
+  .btn:active{transform:scale(.98)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td{padding:10px 4px;border-bottom:1px solid var(--line)}
+  td.r{text-align:right;font-family:var(--mono)}
+  .rank{color:var(--muted);font:12px var(--mono);width:22px}
+  .st{font-size:11px;color:var(--muted)} .st.ok{color:var(--green)}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .row .side{font:800 11px var(--mono);width:38px;text-align:center;border-radius:6px;padding:3px 0}
+  .row .mid{flex:1;min-width:0}
+  .row .mid small{display:block;color:var(--muted);font:11px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .rt{text-align:right;font:13px var(--mono)} .row .rt small{display:block;color:var(--muted);font-size:11px}
+  .empty{color:var(--muted);text-align:center;padding:40px 20px;font-size:14px}
+  .err{background:var(--red-d);color:#ffd6da;border-radius:14px;padding:14px;margin:14px 0;font-size:14px}
+  .err .ca{margin-top:10px}
+  #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,80px);background:var(--text);color:var(--bg);
+    font:600 14px inherit;padding:10px 16px;border-radius:99px;transition:transform .25s,opacity .25s;opacity:0;pointer-events:none;z-index:9}
+  #toast.show{transform:translate(-50%,0);opacity:1}
+  .note{color:var(--muted);font-size:11px;text-align:center;margin:18px 10px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>KOL <span>Signale</span></h1>
+    <div class="pill"><i class="dot" id="dot"></i><span id="conn">…</span></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="s-sig">–</b><small>Signale 24h</small></div>
+    <div class="stat"><b id="s-kol">–</b><small>KOLs kopiert</small></div>
+    <div class="stat"><b id="s-sol">–</b><small>SOL-Preis</small></div>
+  </div>
+  <nav>
+    <button data-tab="signals" class="act">Signale</button>
+    <button data-tab="kols">KOLs</button>
+    <button data-tab="live">Live</button>
+  </nav>
+</header>
+<main id="main"><div class="empty">Lade Daten …</div></main>
+<div id="toast"></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+const DEMO = new URLSearchParams(location.search).has("demo");
+if (tg) { tg.ready(); tg.expand(); try{ tg.setHeaderColor("#0b0f0d"); tg.setBackgroundColor("#0b0f0d"); }catch(e){} }
+
+let tab = "signals", data = null, err = null;
+
+// ---------- Helfer ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short = m => m ? m.slice(0,5) + "…" + m.slice(-5) : "";
+function usd(v){ if(v==null) return "–"; if(v>=1e6) return "$"+(v/1e6).toFixed(2)+"M"; if(v>=1e3) return "$"+(v/1e3).toFixed(1)+"K"; return "$"+v.toFixed(0); }
+function mc(usdV, sol){ return usdV!=null ? usd(usdV) : (sol ? sol.toFixed(1)+" SOL" : "–"); }
+function ago(ts){ const s = Math.max(0, (data?.status.now||Date.now()/1000) - ts);
+  if(s<60) return Math.floor(s)+"s"; if(s<3600) return Math.floor(s/60)+"m"; if(s<86400) return Math.floor(s/3600)+"h"; return Math.floor(s/86400)+"d"; }
+function haptic(t="light"){ try{ tg.HapticFeedback.impactOccurred(t); }catch(e){} }
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1600); }
+
+async function copy(text){
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch(e) {}
+  if (!ok) { const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select(); try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); }
+  try{ tg.HapticFeedback.notificationOccurred(ok?"success":"error"); }catch(e){}
+  toast(ok ? "✅ CA kopiert" : "Kopieren nicht möglich");
+}
+function openUrl(url){ haptic(); if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank"); }
+const pump = m => openUrl("https://pump.fun/coin/"+m);
+const chart = m => openUrl("https://dexscreener.com/solana/"+m);
+
+// Tippen auf eine Karte/Zeile: Auswahl kopieren oder pump.fun
+function choose(mint, label){
+  haptic();
+  if (tg && tg.showPopup) {
+    tg.showPopup({ title: label || "Coin", message: mint,
+      buttons: [{id:"copy",type:"default",text:"📋 CA kopieren"},{id:"pump",type:"default",text:"🚀 pump.fun öffnen"},{type:"cancel"}] },
+      id => { if(id==="copy") copy(mint); if(id==="pump") pump(mint); });
+  } else { copy(mint); }
+}
+window.app = {copy, pump, chart, choose};
+
+// ---------- Ansichten ----------
+function viewSignals(){
+  const list = data.signals;
+  if (!list.length) return `<div class="empty">Noch keine Signale.<br><br>Sobald ein profitabler KOL kauft, erscheint es hier.</div>`;
+  return list.map(s => {
+    const label = s.symbol ? "$"+s.symbol : short(s.mint);
+    const kols = s.kols.map(k => s.kind==="buy"
+      ? `<div class="kol"><span><b>${esc(k.name)}</b>${k.trusted?" ⭐":""} · ${k.wins}/${k.closed} (${Math.round(k.winrate*100)}%)</span><span>${(+k.sol).toFixed(2)} SOL</span></div>`
+      : `<div class="kol"><span><b>${esc(k.name)}</b> verkauft ${Math.round((k.sold_pct||0)*100)}%</span><span class="${k.result>=0?'up':'down'}" style="background:none">${k.result>=0?"+":""}${(+k.result).toFixed(2)} SOL</span></div>`).join("");
+    const chg = s.change!=null ? `<span class="chg ${s.change>=0?"up":"down"}">${s.change>=0?"+":""}${s.change.toFixed(0)}%</span>` : "";
+    const now = s.mcap_now_usd!=null ? `<span class="arrow">→</span><span class="v" style="font-size:18px">${usd(s.mcap_now_usd)}</span>${chg}` : "";
+    const ava = s.image ? `<img class="ava" src="${esc(s.image)}" alt="">` : `<div class="ava">${esc((s.symbol||"?").slice(0,2).toUpperCase())}</div>`;
+    return `<div class="card ${s.kind}">
+      <div class="head" onclick="app.choose('${s.mint}','${esc(label)}')">${ava}
+        <div class="ttl"><b>${esc(label)}</b><div class="nm">${esc(s.name || "pump.fun Coin")}</div></div>
+        <div><span class="tag ${s.kind}">${s.kind==="buy"?"KAUF":"EXIT"}</span><div class="ago">vor ${ago(s.ts)}</div></div>
+      </div>
+      <div class="mc"><span class="lbl">Market Cap ${s.kind==="buy"?"beim Signal":"beim Verkauf"}${s.mcap_now_usd!=null?" → jetzt":""}</span>
+        <span class="v">${mc(s.mcap_usd, s.mcap_sol)}</span>${now}</div>
+      <div class="ca" onclick="app.copy('${s.mint}')"><b style="color:var(--muted)">CA</b><span>${s.mint}</span>📋</div>
+      <div class="kols">${kols}</div>
+      <div class="btns"><button class="btn" onclick="app.pump('${s.mint}')">🚀 pump.fun</button>
+        <button class="btn sec" onclick="app.chart('${s.mint}')">📊 Chart</button></div>
+    </div>`;
+  }).join("") + `<div class="note">Kein Finanzrat. Memecoins können in Sekunden auf 0 fallen.</div>`;
+}
+
+function viewKols(){
+  if (!data.kols.length) return `<div class="empty">Keine KOLs in config.json.</div>`;
+  return `<div class="card"><table>` + data.kols.map((k,i)=>`<tr>
+      <td class="rank">${i+1}</td>
+      <td><b>${esc(k.name)}</b>${k.trusted?" ⭐":""}<div class="st ${k.copied?"ok":""}">${k.copied?"✅ wird kopiert":"⏳ beobachtet"} · ${k.open} offen</div></td>
+      <td class="r">${k.wins}/${k.closed}<div class="st">${Math.round(k.winrate*100)}%</div></td>
+      <td class="r"><b class="${k.pnl>=0?"up":"down"}" style="background:none">${k.pnl>=0?"+":""}${k.pnl.toFixed(2)}</b><div class="st">SOL</div></td>
+    </tr>`).join("") + `</table></div><div class="note">Gewinn/Verlust zählt nur abgeschlossene Trades, die der Bot selbst gesehen hat.</div>`;
+}
+
+function viewLive(){
+  if (!data.trades.length) return `<div class="empty">Noch keine Trades gesehen.</div>`;
+  return `<div class="card">` + data.trades.map(t=>`<div class="row" onclick="app.choose('${t.mint}','${esc(t.symbol?"$"+t.symbol:short(t.mint))}')">
+      <span class="side ${t.side==="buy"?"up":"down"}">${t.side==="buy"?"BUY":"SELL"}</span>
+      <div class="mid"><b>${esc(t.name)}</b> · ${esc(t.symbol?"$"+t.symbol:"")}<small>${t.mint}</small></div>
+      <div class="rt">${(+t.sol).toFixed(2)} SOL<small>MC ${mc(t.mcap_usd,t.mcap_sol)} · ${ago(t.ts)}</small></div>
+    </div>`).join("") + `</div>`;
+}
+
+function render(){
+  if (err) {
+    $("#main").innerHTML = `<div class="err">${esc(err.error)}${err.user_id?`<div class="ca" onclick="app.copy('${err.user_id}')"><span>${err.user_id}</span>📋</div>`:""}</div>`;
+    return;
+  }
+  if (!data) return;
+  const st = data.status;
+  $("#dot").className = "dot" + (st.connected ? " on" : "");
+  $("#conn").textContent = st.connected ? "LIVE" : "offline";
+  $("#s-sig").textContent = data.signals.filter(s=>s.kind==="buy" && st.now-s.ts<86400).length;
+  $("#s-kol").textContent = st.copied + "/" + st.kols;
+  $("#s-sol").textContent = st.sol_usd ? "$"+st.sol_usd.toFixed(0) : "–";
+  const y = scrollY;
+  $("#main").innerHTML = tab==="signals" ? viewSignals() : tab==="kols" ? viewKols() : viewLive();
+  scrollTo(0, y);
+}
+
+async function load(){
+  try {
+    if (DEMO) { data = demoData(); err = null; }
+    else {
+      const r = await fetch("api/data", {headers: {"X-Init-Data": tg ? tg.initData : ""}, cache: "no-store"});
+      const j = await r.json();
+      if (!r.ok) { err = j; data = null; } else { data = j; err = null; }
+    }
+  } catch(e) { if(!data) err = {error: "Bot nicht erreichbar. Läuft er noch auf deinem Mac?"}; }
+  render();
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("act", x===b));
+  tab = b.dataset.tab; haptic(); scrollTo(0,0); render();
+});
+
+load(); setInterval(load, 5000);
+
+// ---------- Demo-Daten (nur mit ?demo im Link) ----------
+function demoData(){
+  const now = Date.now()/1000;
+  const M1="7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr", M2="9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump", M3="2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump";
+  return {status:{connected:true,kols:6,copied:3,sol_usd:187.4,now},
+    signals:[
+      {id:3,ts:now-42,kind:"buy",mint:M1,symbol:"BONKZ",name:"Bonk Zilla",mcap_sol:62,mcap_usd:11619,mcap_now_usd:18420,change:58.5,
+       kols:[{name:"Cented",sol:3.2,wins:14,closed:19,winrate:.74,trusted:true},{name:"Jijo",sol:1.5,wins:8,closed:12,winrate:.67}]},
+      {id:2,ts:now-1500,kind:"exit",mint:M2,symbol:"CATWIF",name:"Cat Wif Cap",mcap_sol:410,mcap_usd:76834,mcap_now_usd:52100,change:-32.2,
+       kols:[{name:"Jijo",sold_pct:1,result:4.81}]},
+      {id:1,ts:now-3900,kind:"buy",mint:M3,symbol:"MOONR",name:"Moon Runner",mcap_sol:35,mcap_usd:6559,mcap_now_usd:null,change:null,
+       kols:[{name:"Cented",sol:2,wins:14,closed:19,winrate:.74,trusted:true}]}],
+    kols:[{name:"Cented",trusted:true,copied:true,wins:14,closed:19,winrate:.74,pnl:31.4,open:2},
+          {name:"Jijo",copied:true,wins:8,closed:12,winrate:.67,pnl:12.9,open:1},
+          {name:"Euris",copied:true,wins:5,closed:8,winrate:.63,pnl:3.1,open:0},
+          {name:"Orange",copied:false,wins:2,closed:7,winrate:.29,pnl:-6.2,open:3}],
+    trades:[{ts:now-42,name:"Cented",mint:M1,side:"buy",sol:3.2,mcap_sol:62,mcap_usd:11619,symbol:"BONKZ"},
+            {ts:now-55,name:"Jijo",mint:M1,side:"buy",sol:1.5,mcap_sol:58,mcap_usd:10869,symbol:"BONKZ"},
+            {ts:now-1500,name:"Jijo",mint:M2,side:"sell",sol:7.3,mcap_sol:410,mcap_usd:76834,symbol:"CATWIF"}]};
+}
+</script>
+</body>
+</html>

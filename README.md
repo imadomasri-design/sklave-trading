@@ -16,9 +16,9 @@ Wichtig: Der Bot kennt nur Trades, die er selbst gesehen hat. Am Anfang sind dah
 
 ## Einrichtung (ca. 10 Minuten)
 
-1. **Python 3.10+** installieren, dann im Ordner:
+1. **Python 3.9+** muss installiert sein, dann im Ordner:
    ```
-   pip install -r requirements.txt
+   pip3 install -r requirements.txt
    ```
 2. **PumpPortal API-Key:** auf pumpportal.fun einen Key erstellen. Wallet-Abos kosten etwas: Die verknüpfte Wallet braucht mind. 0,02 SOL, und pro 10.000 empfangene Nachrichten werden 0,01 SOL abgebucht.
 3. **Telegram-Bot:** in Telegram @BotFather öffnen → `/newbot` → Token kopieren. Dann deinem Bot eine Nachricht schreiben und deine Chat-ID z. B. über @userinfobot herausfinden.
@@ -30,6 +30,33 @@ Rangliste deiner KOLs ansehen (während der Bot läuft oder danach):
 ```
 python kol_signal_bot.py stats
 ```
+
+## Telegram-Nachrichten
+
+Jedes Signal zeigt **Market Cap** (in $ und SOL) und die **CA**. Tippst du in Telegram auf die CA, wird sie kopiert. Unter der Nachricht gibt es Buttons: **🚀 pump.fun**, **📊 Chart**, **📋 CA kopieren**, **🔍 Tx**. Exit-Hinweise kommen als Antwort auf das passende Kauf-Signal.
+
+## Dashboard (Telegram-Mini-App)
+
+Im **privaten Chat mit deinem Bot** erscheint unten links ein Button **„📊 Dashboard“**. Dort siehst du:
+
+- **Signale:** Market Cap beim Signal → jetzt (mit % Veränderung), CA, KOLs. Tippen auf die CA kopiert sie, Tippen auf den Coin fragt „CA kopieren“ oder „pump.fun öffnen“.
+- **KOLs:** Rangliste mit Gewinn-Quote und PnL.
+- **Live:** jeder Kauf und Verkauf deiner KOLs.
+
+Einrichtung (einmalig):
+
+1. Cloudflare-Tunnel installieren (gibt dem Dashboard eine sichere HTTPS-Adresse, kostenlos, ohne Konto):
+   ```
+   brew install cloudflared
+   ```
+   Kein Homebrew? Erst installieren: https://brew.sh
+2. Bot starten, im privaten Chat mit deinem Bot auf **📊 Dashboard** tippen. Beim ersten Mal steht dort „Kein Zugriff“ und deine Telegram-ID.
+3. Diese ID in `config.json` eintragen und den Bot neu starten:
+   ```json
+   "dashboard_user_ids": [123456789],
+   ```
+
+Nur diese IDs sehen die Daten. Die Adresse des Tunnels ändert sich bei jedem Start – der Bot stellt den Button automatisch um. Wenn die Mini-App nach einem Neustart nicht lädt: Telegram einmal schließen und wieder öffnen.
 
 ## Wichtige Einstellungen
 

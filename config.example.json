@@ -18,6 +18,8 @@
   "signal_cooldown_min": 120,
   "exit_alerts": true,
   "closed_threshold": 0.9,
+  "dashboard": true,
+  "dashboard_user_ids": [],
   "debug_raw": false,
   "db_path": "kol_trades.db"
 }
