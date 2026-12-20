@@ -48,7 +48,9 @@
   .mrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
   .coin{flex:0 0 200px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
   .coin .ct{display:flex;align-items:center;gap:8px}
-  .coin .ci{width:26px;height:26px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font:800 10px var(--mono);color:var(--muted);flex:none;object-fit:cover}
+  .coin .ci{width:34px;height:34px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font:800 10.5px var(--mono);color:#fff;flex:none;object-fit:cover;box-shadow:0 0 0 2px var(--bg),0 0 16px -2px var(--glow,transparent)}
+  .coin{position:relative;overflow:hidden}
+  .coin::before{content:"";position:absolute;inset:-40% -20% auto auto;width:120px;height:120px;border-radius:50%;background:var(--glow,transparent);opacity:.10;filter:blur(30px);pointer-events:none}
   .coin .cn{flex:1;min-width:0;font-weight:750;font-size:14px}
   .coin .cn small{display:block;color:var(--muted);font-weight:500;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .coin .cp{font:800 17px var(--mono);margin-top:8px;letter-spacing:-.4px}
@@ -318,14 +320,18 @@ function spark(pts){
   const c=pts[pts.length-1]>=pts[0]?"var(--green)":"var(--red)";
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${d}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 }
+const COIN_COLORS={BTC:"#f7931a",ETH:"#627eea",SOL:"#9945ff",BNB:"#f3ba2f",XRP:"#6b7c8f",DOGE:"#c2a633",ADA:"#3468d1",TRX:"#ff3b3f",PEPE:"#4c9a2a",BONK:"#f39c12",WIF:"#c79a6b",TON:"#0098ea",AVAX:"#e84142",LINK:"#2a5ada",DOT:"#e6007a",SHIB:"#ffa409"};
+function coinColor(sym){ if(COIN_COLORS[sym]) return COIN_COLORS[sym]; let h=0; for(const c of sym) h=(h*31+c.charCodeAt(0))%360; return `hsl(${h} 65% 50%)`; }
+function badge(sym,col){ return `<span class='ci' style='background:${col}'>${esc(sym.slice(0,4))}</span>`; }
 function renderMarket(){
   const list=(data&&data.majors)||[];
   $("#mkt").hidden=!list.length;
   if(!list.length) return;
   $("#mrow").innerHTML=list.map(c=>{
     const ch=c.change24h;
-    const ico=c.image?`<img class="ci" src="${esc(c.image)}" alt="" onerror="this.outerHTML='<span class=ci>${esc(c.symbol.slice(0,3))}</span>'">`:`<span class="ci">${esc(c.symbol.slice(0,3))}</span>`;
-    return `<div class="coin"><div class="ct">${ico}<div class="cn">${esc(c.symbol)}<small>${esc(c.name)}</small></div>${ch!=null?`<span class="chg ${ch>=0?"up":"down"}">${ch>=0?"+":""}${ch.toFixed(1)}%</span>`:""}</div>
+    const col=coinColor(c.symbol);
+    const ico=c.image?`<img class="ci" src="${esc(c.image)}" alt="${esc(c.symbol)}" onerror="this.outerHTML=&quot;${badge(c.symbol,col)}&quot;">`:badge(c.symbol,col);
+    return `<div class="coin" style="--glow:${col}"><div class="ct">${ico}<div class="cn">${esc(c.symbol)}<small>${esc(c.name)}</small></div>${ch!=null?`<span class="chg ${ch>=0?"up":"down"}">${ch>=0?"+":""}${ch.toFixed(1)}%</span>`:""}</div>
       <div class="cp">${price(c.price)}</div>
       <div class="cm"><span>Market Cap</span><b>${bigUsd(c.mcap)}</b></div>${spark(c.spark)}</div>`;}).join("");
   $("#mkt-t").textContent="24h · Verlauf 7 Tage";
