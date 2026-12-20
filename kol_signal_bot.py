@@ -618,7 +618,7 @@ if __name__ == "__main__":
         print_stats(cfg)
     elif cmd == "testsignal":
         demo = "So111111111111111111111111111111111111111112"
-        asyncio.run(notify(cfg, "✅ <b>KOL Signal Bot</b>: Telegram-Verbindung funktioniert.\n"
+        asyncio.run(notify(cfg, "✅ <b>Masrob</b>: Telegram-Verbindung funktioniert.\n"
                                 f"💰 Market Cap: <b>$45.2K</b>\n📋 CA: <code>{demo}</code>\n"
                                 "(Beispiel – so sehen deine Signale aus)", coin_buttons(demo)))
     else:
