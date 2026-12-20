@@ -1,0 +1,23 @@
+{
+  "pumpportal_api_key": "DEIN_PUMPPORTAL_API_KEY",
+  "telegram_bot_token": "123456789:ABC-DEIN-BOT-TOKEN",
+  "telegram_chat_id": "DEINE_CHAT_ID",
+
+  "kols": [
+    { "name": "KOL 1", "wallet": "WALLET_ADRESSE_1" },
+    { "name": "KOL 2", "wallet": "WALLET_ADRESSE_2" },
+    { "name": "KOL 3", "wallet": "WALLET_ADRESSE_3", "trusted": true }
+  ],
+
+  "min_closed_trades": 3,
+  "min_winrate": 0.5,
+  "require_positive_pnl": true,
+  "min_buy_sol": 0.5,
+  "confluence_count": 1,
+  "confluence_window_min": 30,
+  "signal_cooldown_min": 120,
+  "exit_alerts": true,
+  "closed_threshold": 0.9,
+  "debug_raw": false,
+  "db_path": "kol_trades.db"
+}
