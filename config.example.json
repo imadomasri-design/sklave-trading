@@ -20,6 +20,7 @@
   "closed_threshold": 0.9,
   "dashboard": true,
   "dashboard_user_ids": [],
+  "dashboard_password": "",
   "debug_raw": false,
   "db_path": "kol_trades.db"
 }

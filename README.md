@@ -56,7 +56,13 @@ Einrichtung (einmalig):
    "dashboard_user_ids": [123456789],
    ```
 
-Nur diese IDs sehen die Daten. Die Adresse des Tunnels ändert sich bei jedem Start – der Bot stellt den Button automatisch um. Wenn die Mini-App nach einem Neustart nicht lädt: Telegram einmal schließen und wieder öffnen.
+**Als normale Website im Browser:** Trag ein Passwort ein (mind. 8 Zeichen) und öffne die Tunnel-Adresse, die der Bot beim Start anzeigt:
+```json
+"dashboard_password": "ein-langes-passwort",
+```
+Mit eigener Domain (z. B. über einen festen Cloudflare-Tunnel) trägst du sie bei `"dashboard_url"` ein. Eine Vorschau mit Beispieldaten siehst du jederzeit mit `?demo` am Ende der Adresse.
+
+Nur diese IDs (bzw. wer das Passwort kennt) sehen die Daten. Die Adresse des Tunnels ändert sich bei jedem Start – der Bot stellt den Button automatisch um. Wenn die Mini-App nach einem Neustart nicht lädt: Telegram einmal schließen und wieder öffnen.
 
 ## Wichtige Einstellungen
 

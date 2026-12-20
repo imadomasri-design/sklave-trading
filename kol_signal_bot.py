@@ -51,6 +51,7 @@ DEFAULTS = {
     "dashboard_port": 8787,
     "dashboard_user_ids": [],      # Telegram-IDs, die das Dashboard sehen dürfen
     "dashboard_url": "",           # optional eigene HTTPS-Adresse statt Cloudflare-Tunnel
+    "dashboard_password": "",      # Passwort für den Zugang im normalen Browser (mind. 8 Zeichen)
     "debug_raw": False,            # rohe Nachrichten ausgeben (zum Prüfen der Felder)
     "db_path": "kol_trades.db",
 }

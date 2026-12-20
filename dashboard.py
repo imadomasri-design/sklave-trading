@@ -66,9 +66,13 @@ class Dashboard:
         self.public_url = None
 
     def _auth(self, request):
+        pw = str(self.cfg.get("dashboard_password") or "")
+        given = request.headers.get("X-Access-Key", "")
+        if len(pw) >= 8 and given and hmac.compare_digest(given.encode(), pw.encode()):
+            return "browser"
         uid = check_init_data(request.headers.get("X-Init-Data", ""), self.cfg["telegram_bot_token"])
         if uid is None:
-            raise web.HTTPUnauthorized(text=json.dumps({"error": "Bitte das Dashboard über den Button in Telegram öffnen."}),
+            raise web.HTTPUnauthorized(text=json.dumps({"error": "Bitte über Telegram öffnen oder mit Passwort anmelden."}),
                                        content_type="application/json")
         if uid not in self.allowed:
             raise web.HTTPForbidden(text=json.dumps({

@@ -3,241 +3,374 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>KOL Signale</title>
+<title>KOL Signale – Live-Dashboard</title>
+<meta name="description" content="Live-Signale profitabler KOLs auf pump.fun. Kein Finanzberater – do your own research.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
-    --bg:#0b0f0d; --card:#121915; --card2:#18211c; --line:#223029;
-    --text:#e8f2ec; --muted:#7f948a; --green:#2bd97c; --green-d:#123f28;
-    --red:#ff5a6a; --red-d:#43161c; --gold:#f5c451;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --bg:#090d0b; --bg2:#0d1310; --card:#111915; --card2:#17211b; --line:#1f2c25; --line2:#2a3a31;
+    --text:#e9f3ed; --muted:#80968b; --dim:#56685f;
+    --green:#2bd97c; --green-d:rgba(43,217,124,.13);
+    --red:#ff5a6a; --red-d:rgba(255,90,106,.13); --gold:#f5c451; --gold-d:rgba(245,196,81,.12);
+    --mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --r:16px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--text);
-    font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
-  body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 80%,transparent);padding:14px 16px 6px}
-  .top{display:flex;align-items:center;justify-content:space-between}
-  h1{font-size:19px;margin:0;letter-spacing:-.3px}
-  h1 span{color:var(--green)}
-  .pill{font:600 12px var(--mono);padding:5px 9px;border-radius:99px;background:var(--card2);color:var(--muted);display:flex;gap:6px;align-items:center}
+    font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif}
+  body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom);
+    background:radial-gradient(900px 420px at 85% -120px,rgba(43,217,124,.10),transparent 70%),var(--bg)}
+  button,input{font:inherit;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+  .disc{background:var(--gold-d);border-bottom:1px solid rgba(245,196,81,.25);color:#f8dc93;font-size:12.5px}
+  .disc .wrap{display:flex;gap:8px;align-items:center;justify-content:center;padding-top:7px;padding-bottom:7px;text-align:center}
+  .disc b{color:var(--gold)}
+
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(9,13,11,.78);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:10px;padding-top:12px;padding-bottom:12px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.3px;margin-right:auto}
+  .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--green),#13a35a);color:#03140a;font:900 15px var(--mono)}
+  .logo span{color:var(--green)}
+  .pill{font:600 12px var(--mono);padding:6px 10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--muted);display:flex;gap:7px;align-items:center;white-space:nowrap}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
-  .dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(43,217,124,.6);animation:pulse 1.8s infinite}
-  @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(43,217,124,0)}100%{box-shadow:0 0 0 0 rgba(43,217,124,0)}}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
-  .stat b{display:block;font:700 17px var(--mono)}
-  .stat small{color:var(--muted);font-size:11px}
+  .dot.on{background:var(--green);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(43,217,124,.6)}70%{box-shadow:0 0 0 7px rgba(43,217,124,0)}100%{box-shadow:0 0 0 0 rgba(43,217,124,0)}}
+  .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;cursor:pointer;font-size:16px}
+  .icon-btn.on{border-color:var(--green);background:var(--green-d)}
+  .demo-badge{font:700 11px var(--mono);color:var(--gold);background:var(--gold-d);border:1px solid rgba(245,196,81,.3);padding:5px 8px;border-radius:7px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .stat b{display:block;font:800 20px var(--mono);letter-spacing:-.5px}
+  .stat small{color:var(--muted);font-size:12px}
+
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
   nav{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
-  nav button{flex:1;border:0;background:none;color:var(--muted);font:600 14px inherit;padding:8px;border-radius:9px}
-  nav button.act{background:var(--card2);color:var(--text)}
-  main{padding:6px 16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0;position:relative;overflow:hidden}
-  .card.buy{border-left:3px solid var(--green)} .card.exit{border-left:3px solid var(--red)}
-  .head{display:flex;gap:11px;align-items:center}
-  .ava{width:42px;height:42px;border-radius:12px;background:var(--card2);flex:none;object-fit:cover;display:grid;place-items:center;font-weight:800;color:var(--muted)}
+  nav button{border:0;background:none;color:var(--muted);font-weight:650;padding:8px 16px;border-radius:9px;cursor:pointer}
+  nav button.act{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+  .chips{display:flex;gap:6px}
+  .chip{border:1px solid var(--line);background:none;color:var(--muted);padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer}
+  .chip.act{color:var(--text);border-color:var(--line2);background:var(--card2)}
+  .search{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+  .search input{flex:1;background:none;border:0;outline:0;padding:10px 0;font-size:14px}
+  .search input::placeholder{color:var(--dim)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-top:12px}
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+  .card.buy{box-shadow:inset 3px 0 0 var(--green)} .card.exit{box-shadow:inset 3px 0 0 var(--red)}
+  .card.fresh{animation:flash 2.4s ease-out}
+  @keyframes flash{0%{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green),0 0 0 3px rgba(43,217,124,.25)}}
+  .head{display:flex;gap:11px;align-items:center;cursor:pointer}
+  .ava{width:44px;height:44px;border-radius:12px;background:var(--card2);flex:none;object-fit:cover;display:grid;place-items:center;font-weight:800;color:var(--muted);border:1px solid var(--line)}
   .ttl{flex:1;min-width:0}
-  .ttl b{font-size:16px} .ttl .nm{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tag{font:700 11px var(--mono);padding:3px 7px;border-radius:6px}
+  .ttl b{font-size:16px;letter-spacing:-.2px} .ttl .nm{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{font:800 10.5px var(--mono);padding:4px 7px;border-radius:6px;letter-spacing:.4px}
   .tag.buy{background:var(--green-d);color:var(--green)} .tag.exit{background:var(--red-d);color:var(--red)}
-  .ago{color:var(--muted);font:12px var(--mono);text-align:right;margin-top:3px}
-  .mc{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
-  .mc .lbl{color:var(--muted);font-size:12px;width:100%}
-  .mc .v{font:800 24px var(--mono);letter-spacing:-.5px}
-  .mc .arrow{color:var(--muted)}
-  .chg{font:700 14px var(--mono);padding:2px 7px;border-radius:7px}
-  .up{color:var(--green);background:var(--green-d)} .down{color:var(--red);background:var(--red-d)}
-  .ca{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:9px 11px;font:13px var(--mono);color:var(--muted);cursor:pointer}
+  .ago{color:var(--muted);font:12px var(--mono);text-align:right;margin-top:4px}
+  .mc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0 0}
+  .mcbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+  .mcbox small{color:var(--muted);font-size:11.5px;display:block}
+  .mcbox b{font:800 19px var(--mono);letter-spacing:-.5px}
+  .chg{font:800 12.5px var(--mono);padding:2px 6px;border-radius:6px;margin-left:4px;vertical-align:2px}
+  .up{color:var(--green)} .down{color:var(--red)}
+  .chg.up{background:var(--green-d)} .chg.down{background:var(--red-d)}
+  .ca{display:flex;align-items:center;gap:8px;margin-top:9px;background:var(--bg);border:1px dashed var(--line2);border-radius:10px;padding:9px 11px;font:12.5px var(--mono);color:var(--muted);cursor:pointer;transition:background .15s}
   .ca span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
-  .ca:active{background:var(--card2)}
-  .kols{margin-top:10px;display:flex;flex-direction:column;gap:5px}
-  .kol{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-  .kol b{color:var(--text);font-weight:600}
-  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-  .btn{border:0;border-radius:11px;padding:11px;font:700 14px inherit;color:#04140b;background:var(--green)}
-  .btn.sec{background:var(--card2);color:var(--text)}
-  .btn:active{transform:scale(.98)}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  td{padding:10px 4px;border-bottom:1px solid var(--line)}
-  td.r{text-align:right;font-family:var(--mono)}
-  .rank{color:var(--muted);font:12px var(--mono);width:22px}
-  .st{font-size:11px;color:var(--muted)} .st.ok{color:var(--green)}
-  .row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
-  .row .side{font:800 11px var(--mono);width:38px;text-align:center;border-radius:6px;padding:3px 0}
+  .ca:hover,.ca:active{background:var(--card2)}
+  .kols{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .kol{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+  .kol b{color:var(--text);font-weight:650}
+  .btns{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:7px;margin-top:12px}
+  .btn{border:0;border-radius:11px;padding:10px 8px;font-weight:750;font-size:13.5px;cursor:pointer;color:#03140a;background:var(--green);transition:transform .1s,filter .15s}
+  .btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+
+  .kcard{display:flex;flex-direction:column;gap:10px}
+  .krow{display:flex;align-items:center;gap:11px}
+  .rank{font:800 13px var(--mono);color:var(--dim);width:26px}
+  .rank.r1{color:var(--gold)}
+  .st{font-size:12px;color:var(--muted)} .st.ok{color:var(--green)}
+  .meter{height:6px;background:var(--bg);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+  .meter i{display:block;height:100%;background:linear-gradient(90deg,#13a35a,var(--green))}
+  .kstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;color:var(--muted)}
+  .kstats b{display:block;font:750 14px var(--mono);color:var(--text)}
+
+  .feed{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-top:12px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .row:last-child{border-bottom:0} .row:hover{background:var(--card2)}
+  .side{font:800 10.5px var(--mono);width:42px;text-align:center;border-radius:6px;padding:4px 0}
+  .side.up{background:var(--green-d)} .side.down{background:var(--red-d)}
   .row .mid{flex:1;min-width:0}
-  .row .mid small{display:block;color:var(--muted);font:11px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .row .rt{text-align:right;font:13px var(--mono)} .row .rt small{display:block;color:var(--muted);font-size:11px}
-  .empty{color:var(--muted);text-align:center;padding:40px 20px;font-size:14px}
-  .err{background:var(--red-d);color:#ffd6da;border-radius:14px;padding:14px;margin:14px 0;font-size:14px}
-  .err .ca{margin-top:10px}
-  #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,80px);background:var(--text);color:var(--bg);
-    font:600 14px inherit;padding:10px 16px;border-radius:99px;transition:transform .25s,opacity .25s;opacity:0;pointer-events:none;z-index:9}
+  .row .mid small{display:block;color:var(--dim);font:11.5px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .rt{text-align:right;font:13px var(--mono);white-space:nowrap} .row .rt small{display:block;color:var(--muted);font-size:11.5px}
+
+  .empty{color:var(--muted);text-align:center;padding:60px 20px;font-size:14px;grid-column:1/-1}
+  .err{background:var(--red-d);border:1px solid rgba(255,90,106,.3);color:#ffd6da;border-radius:14px;padding:16px;margin:18px 0;font-size:14px}
+
+  .login{max-width:380px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center}
+  .login h2{margin:10px 0 6px;font-size:20px}
+  .login p{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .login input{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;outline:0;font-size:15px;margin-bottom:10px}
+  .login input:focus{border-color:var(--green)}
+  .login .btn{width:100%;padding:12px}
+
+  footer{border-top:1px solid var(--line);margin-top:36px;padding:22px 0 30px;color:var(--muted);font-size:12.5px;line-height:1.6}
+  footer b{color:var(--text)}
+  footer .dyor{display:inline-block;font:800 12px var(--mono);color:var(--gold);background:var(--gold-d);border-radius:6px;padding:3px 8px;margin-bottom:8px}
+
+  #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:var(--text);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:99px;transition:all .25s;z-index:50}
   #toast.show{transform:translate(-50%,0);opacity:1}
-  .note{color:var(--muted);font-size:11px;text-align:center;margin:18px 10px 0}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
+    nav{flex:1} nav button{flex:1;padding:8px}
+    .search{min-width:100%}
+  }
 </style>
 </head>
 <body>
+<div class="disc"><div class="wrap">⚠️ <span><b>Kein Finanzberater.</b> Keine Anlageberatung, keine Kaufempfehlung. <b>Do your own research (DYOR).</b></span></div></div>
+
 <header>
-  <div class="top">
-    <h1>KOL <span>Signale</span></h1>
+  <div class="wrap bar">
+    <div class="logo"><div class="mark">K</div><div>KOL <span>Signale</span></div></div>
+    <span class="demo-badge" id="demo" hidden>DEMO</span>
     <div class="pill"><i class="dot" id="dot"></i><span id="conn">…</span></div>
+    <button class="icon-btn" id="sound" title="Ton bei neuem Signal">🔕</button>
   </div>
+</header>
+
+<div class="wrap">
   <div class="stats">
-    <div class="stat"><b id="s-sig">–</b><small>Signale 24h</small></div>
+    <div class="stat"><b id="s-sig">–</b><small>Kauf-Signale 24h</small></div>
+    <div class="stat"><b id="s-avg">–</b><small>Ø seit Signal</small></div>
     <div class="stat"><b id="s-kol">–</b><small>KOLs kopiert</small></div>
     <div class="stat"><b id="s-sol">–</b><small>SOL-Preis</small></div>
   </div>
-  <nav>
-    <button data-tab="signals" class="act">Signale</button>
-    <button data-tab="kols">KOLs</button>
-    <button data-tab="live">Live</button>
-  </nav>
-</header>
-<main id="main"><div class="empty">Lade Daten …</div></main>
+  <div class="controls">
+    <nav>
+      <button data-tab="signals" class="act">Signale</button>
+      <button data-tab="kols">KOLs</button>
+      <button data-tab="live">Live</button>
+    </nav>
+    <div class="chips" id="chips">
+      <button class="chip act" data-f="all">Alle</button>
+      <button class="chip" data-f="buy">Kauf</button>
+      <button class="chip" data-f="exit">Exit</button>
+    </div>
+    <label class="search">🔎<input id="q" placeholder="Coin, CA oder KOL suchen" autocomplete="off"></label>
+  </div>
+  <main id="main"><div class="empty">Lade Daten …</div></main>
+
+  <footer>
+    <span class="dyor">DYOR</span><br>
+    <b>Wichtiger Hinweis:</b> Diese Website ist <b>kein Finanzberater</b> und gibt keine Anlage-, Steuer- oder Rechtsberatung.
+    Alle Signale werden automatisch aus öffentlichen On-Chain-Daten erzeugt und sind <b>keine Kaufempfehlung</b>.
+    Memecoins sind extrem riskant – die meisten verlieren fast ihren ganzen Wert, oft innerhalb von Minuten.
+    Vergangene Gewinne eines KOLs sagen nichts über zukünftige aus. <b>Do your own research</b> und investiere nur Geld, dessen Verlust du verkraften kannst.
+  </footer>
+</div>
 <div id="toast"></div>
 
 <script>
 const tg = window.Telegram && Telegram.WebApp;
-const DEMO = new URLSearchParams(location.search).has("demo");
-if (tg) { tg.ready(); tg.expand(); try{ tg.setHeaderColor("#0b0f0d"); tg.setBackgroundColor("#0b0f0d"); }catch(e){} }
+const IN_TG = !!(tg && tg.initData);
+const DEMO = window.DEMO_MODE || new URLSearchParams(location.search).has("demo");
+if (IN_TG) { tg.ready(); tg.expand(); try{ tg.setHeaderColor("#090d0b"); tg.setBackgroundColor("#090d0b"); }catch(e){} }
 
-let tab = "signals", data = null, err = null;
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} }
+};
+let tab="signals", filter="all", query="", data=null, err=null, needLogin=false;
+let key = store.get("kol_key"), sound = store.get("kol_sound")==="1", seen=null;
 
 // ---------- Helfer ----------
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const short = m => m ? m.slice(0,5) + "…" + m.slice(-5) : "";
+const short = m => m ? m.slice(0,4)+"…"+m.slice(-4) : "";
 function usd(v){ if(v==null) return "–"; if(v>=1e6) return "$"+(v/1e6).toFixed(2)+"M"; if(v>=1e3) return "$"+(v/1e3).toFixed(1)+"K"; return "$"+v.toFixed(0); }
-function mc(usdV, sol){ return usdV!=null ? usd(usdV) : (sol ? sol.toFixed(1)+" SOL" : "–"); }
-function ago(ts){ const s = Math.max(0, (data?.status.now||Date.now()/1000) - ts);
+const mc = (u,s) => u!=null ? usd(u) : (s ? s.toFixed(1)+" SOL" : "–");
+const pct = v => (v>=0?"+":"")+v.toFixed(0)+"%";
+function ago(ts){ const s=Math.max(0,(data?.status.now||Date.now()/1000)-ts);
   if(s<60) return Math.floor(s)+"s"; if(s<3600) return Math.floor(s/60)+"m"; if(s<86400) return Math.floor(s/3600)+"h"; return Math.floor(s/86400)+"d"; }
 function haptic(t="light"){ try{ tg.HapticFeedback.impactOccurred(t); }catch(e){} }
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1600); }
+function beep(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(), o=a.createOscillator(), g=a.createGain();
+  o.connect(g); g.connect(a.destination); o.frequency.value=880; g.gain.setValueAtTime(.15,a.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.35); o.start(); o.stop(a.currentTime+.35);}catch(e){} }
 
-async function copy(text){
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; } catch(e) {}
-  if (!ok) { const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+async function copy(text, label="CA"){
+  let ok=false;
+  try{ await navigator.clipboard.writeText(text); ok=true; }catch(e){}
+  if(!ok){ const ta=document.createElement("textarea"); ta.value=text; ta.style.cssText="position:fixed;opacity:0";
     document.body.appendChild(ta); ta.select(); try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); }
   try{ tg.HapticFeedback.notificationOccurred(ok?"success":"error"); }catch(e){}
-  toast(ok ? "✅ CA kopiert" : "Kopieren nicht möglich");
+  toast(ok ? "✅ "+label+" kopiert" : "Kopieren nicht möglich");
 }
-function openUrl(url){ haptic(); if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank"); }
+function openUrl(url){ haptic(); if(IN_TG && tg.openLink) tg.openLink(url); else window.open(url,"_blank","noopener"); }
 const pump = m => openUrl("https://pump.fun/coin/"+m);
 const chart = m => openUrl("https://dexscreener.com/solana/"+m);
-
-// Tippen auf eine Karte/Zeile: Auswahl kopieren oder pump.fun
-function choose(mint, label){
+const scan = a => openUrl("https://solscan.io/account/"+a);
+function choose(mint,label){
   haptic();
-  if (tg && tg.showPopup) {
-    tg.showPopup({ title: label || "Coin", message: mint,
-      buttons: [{id:"copy",type:"default",text:"📋 CA kopieren"},{id:"pump",type:"default",text:"🚀 pump.fun öffnen"},{type:"cancel"}] },
-      id => { if(id==="copy") copy(mint); if(id==="pump") pump(mint); });
-  } else { copy(mint); }
+  if(IN_TG && tg.showPopup){
+    tg.showPopup({title:label||"Coin",message:mint,buttons:[{id:"copy",type:"default",text:"📋 CA kopieren"},{id:"pump",type:"default",text:"🚀 pump.fun öffnen"},{type:"cancel"}]},
+      id=>{ if(id==="copy") copy(mint); if(id==="pump") pump(mint); });
+  } else pump(mint);
 }
-window.app = {copy, pump, chart, choose};
+window.app={copy,pump,chart,scan,choose};
 
 // ---------- Ansichten ----------
+function match(...xs){ if(!query) return true; const q=query.toLowerCase(); return xs.some(x=>String(x||"").toLowerCase().includes(q)); }
+
 function viewSignals(){
-  const list = data.signals;
-  if (!list.length) return `<div class="empty">Noch keine Signale.<br><br>Sobald ein profitabler KOL kauft, erscheint es hier.</div>`;
-  return list.map(s => {
+  const list = data.signals.filter(s => (filter==="all"||s.kind===filter) && match(s.symbol,s.name,s.mint,...s.kols.map(k=>k.name)));
+  if(!list.length) return `<div class="grid"><div class="empty">${data.signals.length?"Keine Treffer.":"Noch keine Signale.<br><br>Sobald ein profitabler KOL kauft, erscheint es hier."}</div></div>`;
+  return `<div class="grid">`+list.map(s=>{
     const label = s.symbol ? "$"+s.symbol : short(s.mint);
     const kols = s.kols.map(k => s.kind==="buy"
       ? `<div class="kol"><span><b>${esc(k.name)}</b>${k.trusted?" ⭐":""} · ${k.wins}/${k.closed} (${Math.round(k.winrate*100)}%)</span><span>${(+k.sol).toFixed(2)} SOL</span></div>`
-      : `<div class="kol"><span><b>${esc(k.name)}</b> verkauft ${Math.round((k.sold_pct||0)*100)}%</span><span class="${k.result>=0?'up':'down'}" style="background:none">${k.result>=0?"+":""}${(+k.result).toFixed(2)} SOL</span></div>`).join("");
-    const chg = s.change!=null ? `<span class="chg ${s.change>=0?"up":"down"}">${s.change>=0?"+":""}${s.change.toFixed(0)}%</span>` : "";
-    const now = s.mcap_now_usd!=null ? `<span class="arrow">→</span><span class="v" style="font-size:18px">${usd(s.mcap_now_usd)}</span>${chg}` : "";
-    const ava = s.image ? `<img class="ava" src="${esc(s.image)}" alt="">` : `<div class="ava">${esc((s.symbol||"?").slice(0,2).toUpperCase())}</div>`;
-    return `<div class="card ${s.kind}">
+      : `<div class="kol"><span><b>${esc(k.name)}</b> verkauft ${Math.round((k.sold_pct||0)*100)}%${k.closed?" · komplett raus":""}</span><span class="${k.result>=0?"up":"down"}">${k.result>=0?"+":""}${(+k.result).toFixed(2)} SOL</span></div>`).join("");
+    const ava = s.image ? `<img class="ava" src="${esc(s.image)}" alt="" onerror="this.outerHTML='<div class=ava>?</div>'">` : `<div class="ava">${esc((s.symbol||"?").slice(0,2).toUpperCase())}</div>`;
+    const fresh = seen && !seen.has(s.id) ? " fresh" : "";
+    return `<div class="card ${s.kind}${fresh}">
       <div class="head" onclick="app.choose('${s.mint}','${esc(label)}')">${ava}
-        <div class="ttl"><b>${esc(label)}</b><div class="nm">${esc(s.name || "pump.fun Coin")}</div></div>
+        <div class="ttl"><b>${esc(label)}</b><div class="nm">${esc(s.name||"pump.fun Coin")}</div></div>
         <div><span class="tag ${s.kind}">${s.kind==="buy"?"KAUF":"EXIT"}</span><div class="ago">vor ${ago(s.ts)}</div></div>
       </div>
-      <div class="mc"><span class="lbl">Market Cap ${s.kind==="buy"?"beim Signal":"beim Verkauf"}${s.mcap_now_usd!=null?" → jetzt":""}</span>
-        <span class="v">${mc(s.mcap_usd, s.mcap_sol)}</span>${now}</div>
-      <div class="ca" onclick="app.copy('${s.mint}')"><b style="color:var(--muted)">CA</b><span>${s.mint}</span>📋</div>
+      <div class="mc">
+        <div class="mcbox"><small>Market Cap ${s.kind==="buy"?"beim Signal":"beim Exit"}</small><b>${mc(s.mcap_usd,s.mcap_sol)}</b></div>
+        <div class="mcbox"><small>Market Cap jetzt</small><b>${usd(s.mcap_now_usd)}</b>${s.change!=null?`<span class="chg ${s.change>=0?"up":"down"}">${pct(s.change)}</span>`:""}</div>
+      </div>
+      <div class="ca" onclick="app.copy('${s.mint}')" title="Klicken zum Kopieren"><b style="color:var(--dim)">CA</b><span>${s.mint}</span>📋</div>
       <div class="kols">${kols}</div>
-      <div class="btns"><button class="btn" onclick="app.pump('${s.mint}')">🚀 pump.fun</button>
-        <button class="btn sec" onclick="app.chart('${s.mint}')">📊 Chart</button></div>
-    </div>`;
-  }).join("") + `<div class="note">Kein Finanzrat. Memecoins können in Sekunden auf 0 fallen.</div>`;
+      <div class="btns">
+        <button class="btn" onclick="app.pump('${s.mint}')">🚀 pump.fun</button>
+        <button class="btn sec" onclick="app.chart('${s.mint}')">📊 Chart</button>
+        <button class="btn sec" onclick="app.copy('${s.mint}')">📋 CA</button>
+      </div>
+    </div>`;}).join("")+`</div>`;
 }
 
 function viewKols(){
-  if (!data.kols.length) return `<div class="empty">Keine KOLs in config.json.</div>`;
-  return `<div class="card"><table>` + data.kols.map((k,i)=>`<tr>
-      <td class="rank">${i+1}</td>
-      <td><b>${esc(k.name)}</b>${k.trusted?" ⭐":""}<div class="st ${k.copied?"ok":""}">${k.copied?"✅ wird kopiert":"⏳ beobachtet"} · ${k.open} offen</div></td>
-      <td class="r">${k.wins}/${k.closed}<div class="st">${Math.round(k.winrate*100)}%</div></td>
-      <td class="r"><b class="${k.pnl>=0?"up":"down"}" style="background:none">${k.pnl>=0?"+":""}${k.pnl.toFixed(2)}</b><div class="st">SOL</div></td>
-    </tr>`).join("") + `</table></div><div class="note">Gewinn/Verlust zählt nur abgeschlossene Trades, die der Bot selbst gesehen hat.</div>`;
+  const list = data.kols.filter(k=>match(k.name,k.wallet));
+  if(!list.length) return `<div class="grid"><div class="empty">${data.kols.length?"Keine Treffer.":"Keine KOLs in config.json."}</div></div>`;
+  return `<div class="grid">`+list.map(k=>{
+    const i = data.kols.indexOf(k)+1;
+    return `<div class="card kcard">
+      <div class="krow"><span class="rank ${i===1?"r1":""}">#${i}</span>
+        <div style="flex:1;min-width:0"><b>${esc(k.name)}</b>${k.trusted?" ⭐":""}
+          <div class="st ${k.copied?"ok":""}">${k.copied?"✅ wird kopiert":"⏳ wird beobachtet"} · ${k.open} offen</div></div>
+        <b class="${k.pnl>=0?"up":"down"}" style="font:800 17px var(--mono)">${k.pnl>=0?"+":""}${k.pnl.toFixed(2)} <small style="font-size:11px;color:var(--muted)">SOL</small></b></div>
+      <div class="meter"><i style="width:${Math.round(k.winrate*100)}%"></i></div>
+      <div class="kstats"><div><b>${Math.round(k.winrate*100)}%</b>Gewinn-Quote</div><div><b>${k.wins}/${k.closed}</b>Trades</div>
+        <div><b><span class="up">+${k.profit.toFixed(1)}</span> <span class="down">−${k.loss.toFixed(1)}</span></b>Gewinn / Verlust</div></div>
+      <div class="ca" onclick="app.copy('${k.wallet}','Wallet')"><b style="color:var(--dim)">Wallet</b><span>${k.wallet}</span>📋</div>
+      <div class="btns" style="grid-template-columns:1fr"><button class="btn sec" onclick="app.scan('${k.wallet}')">🔍 Auf Solscan ansehen</button></div>
+    </div>`;}).join("")+`</div>`;
 }
 
 function viewLive(){
-  if (!data.trades.length) return `<div class="empty">Noch keine Trades gesehen.</div>`;
-  return `<div class="card">` + data.trades.map(t=>`<div class="row" onclick="app.choose('${t.mint}','${esc(t.symbol?"$"+t.symbol:short(t.mint))}')">
+  const list = data.trades.filter(t=>(filter==="all"||(filter==="buy"?t.side==="buy":t.side==="sell")) && match(t.name,t.symbol,t.mint));
+  if(!list.length) return `<div class="grid"><div class="empty">${data.trades.length?"Keine Treffer.":"Noch keine Trades gesehen."}</div></div>`;
+  return `<div class="feed">`+list.map(t=>`<div class="row" onclick="app.choose('${t.mint}','${esc(t.symbol?"$"+t.symbol:short(t.mint))}')">
       <span class="side ${t.side==="buy"?"up":"down"}">${t.side==="buy"?"BUY":"SELL"}</span>
-      <div class="mid"><b>${esc(t.name)}</b> · ${esc(t.symbol?"$"+t.symbol:"")}<small>${t.mint}</small></div>
-      <div class="rt">${(+t.sol).toFixed(2)} SOL<small>MC ${mc(t.mcap_usd,t.mcap_sol)} · ${ago(t.ts)}</small></div>
-    </div>`).join("") + `</div>`;
+      <div class="mid"><b>${esc(t.name)}</b> <span style="color:var(--muted)">${esc(t.symbol?"$"+t.symbol:"")}</span><small>${t.mint}</small></div>
+      <div class="rt">${(+t.sol).toFixed(2)} SOL<small>MC ${mc(t.mcap_usd,t.mcap_sol)} · vor ${ago(t.ts)}</small></div>
+    </div>`).join("")+`</div>`;
 }
 
+function viewLogin(msg){
+  return `<div class="login"><div class="mark" style="margin:0 auto;width:44px;height:44px;font-size:20px">K</div>
+    <h2>Zugang</h2><p>${esc(msg||"Gib dein Dashboard-Passwort ein.")}</p>
+    <form onsubmit="event.preventDefault();login(this.k.value)"><input name="k" type="password" placeholder="Passwort" autocomplete="current-password" autofocus>
+    <button class="btn" type="submit">Öffnen</button></form></div>`;
+}
+window.login = k => { key=k.trim(); store.set("kol_key", key); err=null; needLogin=false; load(); };
+
 function render(){
-  if (err) {
-    $("#main").innerHTML = `<div class="err">${esc(err.error)}${err.user_id?`<div class="ca" onclick="app.copy('${err.user_id}')"><span>${err.user_id}</span>📋</div>`:""}</div>`;
-    return;
-  }
-  if (!data) return;
-  const st = data.status;
-  $("#dot").className = "dot" + (st.connected ? " on" : "");
-  $("#conn").textContent = st.connected ? "LIVE" : "offline";
-  $("#s-sig").textContent = data.signals.filter(s=>s.kind==="buy" && st.now-s.ts<86400).length;
-  $("#s-kol").textContent = st.copied + "/" + st.kols;
-  $("#s-sol").textContent = st.sol_usd ? "$"+st.sol_usd.toFixed(0) : "–";
-  const y = scrollY;
-  $("#main").innerHTML = tab==="signals" ? viewSignals() : tab==="kols" ? viewKols() : viewLive();
-  scrollTo(0, y);
+  const show = !needLogin && !err;
+  $(".stats").style.display = show ? "" : "none";
+  $(".controls").style.display = show ? "" : "none";
+  if(needLogin){ $("#main").innerHTML = viewLogin(needLogin===true?null:needLogin); return; }
+  if(err){ $("#main").innerHTML = `<div class="err">${esc(err.error)}${err.user_id?`<div class="ca" onclick="app.copy('${err.user_id}','ID')"><span>${err.user_id}</span>📋</div>`:""}</div>`; return; }
+  if(!data) return;
+  const st=data.status;
+  $("#dot").className="dot"+(st.connected?" on":"");
+  $("#conn").textContent=st.connected?"LIVE":"offline";
+  const buys24=data.signals.filter(s=>s.kind==="buy"&&st.now-s.ts<86400);
+  $("#s-sig").textContent=buys24.length;
+  const ch=buys24.filter(s=>s.change!=null).map(s=>s.change), avgV=ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:null;
+  const avg=$("#s-avg"); avg.textContent=avgV==null?"–":pct(avgV); avg.className=avgV==null?"":(avgV>=0?"up":"down");
+  $("#s-kol").textContent=st.copied+"/"+st.kols;
+  $("#s-sol").textContent=st.sol_usd?"$"+st.sol_usd.toFixed(0):"–";
+  $("#chips").style.display = tab==="kols" ? "none" : "";
+  const y=scrollY;
+  $("#main").innerHTML = tab==="signals"?viewSignals():tab==="kols"?viewKols():viewLive();
+  scrollTo(0,y);
 }
 
 async function load(){
-  try {
-    if (DEMO) { data = demoData(); err = null; }
-    else {
-      const r = await fetch("api/data", {headers: {"X-Init-Data": tg ? tg.initData : ""}, cache: "no-store"});
-      const j = await r.json();
-      if (!r.ok) { err = j; data = null; } else { data = j; err = null; }
+  try{
+    if(DEMO){ data=demoData(); err=null; }
+    else{
+      const h={}; if(IN_TG) h["X-Init-Data"]=tg.initData; if(key) h["X-Access-Key"]=key;
+      const r=await fetch("api/data",{headers:h,cache:"no-store"}); const j=await r.json();
+      if(r.status===401 && !IN_TG){ needLogin = key ? "Passwort falsch. Bitte nochmal versuchen." : true; if(key){ key=null; store.set("kol_key",null);} data=null; }
+      else if(!r.ok){ err=j; data=null; }
+      else { data=j; err=null; needLogin=false; }
     }
-  } catch(e) { if(!data) err = {error: "Bot nicht erreichbar. Läuft er noch auf deinem Mac?"}; }
+  }catch(e){ if(!data) err={error:"Bot nicht erreichbar. Läuft er noch auf deinem Mac?"}; }
+  if(data && seen && sound && data.signals.some(s=>s.kind==="buy"&&!seen.has(s.id))) beep();
   render();
+  if(data) seen=new Set(data.signals.map(s=>s.id));
 }
 
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("act", x===b));
-  tab = b.dataset.tab; haptic(); scrollTo(0,0); render();
-});
+// ---------- Bedienung ----------
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("act",x===b)); tab=b.dataset.tab; haptic(); scrollTo(0,0); render(); });
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("act",x===b)); filter=b.dataset.f; haptic(); render(); });
+$("#q").oninput=e=>{ query=e.target.value.trim(); render(); };
+const sb=$("#sound"); const paintSound=()=>{ sb.textContent=sound?"🔔":"🔕"; sb.classList.toggle("on",sound); };
+sb.onclick=()=>{ sound=!sound; store.set("kol_sound",sound?"1":"0"); paintSound(); if(sound) beep(); toast(sound?"Ton bei neuen Signalen an":"Ton aus"); };
+paintSound();
+if(DEMO) $("#demo").hidden=false;
 
 load(); setInterval(load, 5000);
 
-// ---------- Demo-Daten (nur mit ?demo im Link) ----------
+// ---------- Demo-Daten (erfunden, nur mit ?demo) ----------
 function demoData(){
-  const now = Date.now()/1000;
-  const M1="7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr", M2="9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump", M3="2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump";
+  const now=Date.now()/1000;
+  const M1="7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmpump", M2="9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        M3="2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump", M4="5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWpump";
+  const W1="3kd9QmVbN1xXv8tT2fLqP7uZcH6aR4sE9wYbJ2nGk1Fp", W2="8HnxQw2Lp5vR9mKc4TzY7aB1eD6fG3jU0sNqWxVtRm2C",
+        W3="Gq4ZtP8wM2yL6nR1vC9xK3bH7dF5sA0eJuYiTo3NmQwE", W4="Bv7RkS3pW9mQ1tL5yN8cX2zH4jD6fG0aEuKiYo2TrNx5";
   return {status:{connected:true,kols:6,copied:3,sol_usd:187.4,now},
     signals:[
-      {id:3,ts:now-42,kind:"buy",mint:M1,symbol:"BONKZ",name:"Bonk Zilla",mcap_sol:62,mcap_usd:11619,mcap_now_usd:18420,change:58.5,
-       kols:[{name:"Cented",sol:3.2,wins:14,closed:19,winrate:.74,trusted:true},{name:"Jijo",sol:1.5,wins:8,closed:12,winrate:.67}]},
-      {id:2,ts:now-1500,kind:"exit",mint:M2,symbol:"CATWIF",name:"Cat Wif Cap",mcap_sol:410,mcap_usd:76834,mcap_now_usd:52100,change:-32.2,
-       kols:[{name:"Jijo",sold_pct:1,result:4.81}]},
-      {id:1,ts:now-3900,kind:"buy",mint:M3,symbol:"MOONR",name:"Moon Runner",mcap_sol:35,mcap_usd:6559,mcap_now_usd:null,change:null,
-       kols:[{name:"Cented",sol:2,wins:14,closed:19,winrate:.74,trusted:true}]}],
-    kols:[{name:"Cented",trusted:true,copied:true,wins:14,closed:19,winrate:.74,pnl:31.4,open:2},
-          {name:"Jijo",copied:true,wins:8,closed:12,winrate:.67,pnl:12.9,open:1},
-          {name:"Euris",copied:true,wins:5,closed:8,winrate:.63,pnl:3.1,open:0},
-          {name:"Orange",copied:false,wins:2,closed:7,winrate:.29,pnl:-6.2,open:3}],
-    trades:[{ts:now-42,name:"Cented",mint:M1,side:"buy",sol:3.2,mcap_sol:62,mcap_usd:11619,symbol:"BONKZ"},
-            {ts:now-55,name:"Jijo",mint:M1,side:"buy",sol:1.5,mcap_sol:58,mcap_usd:10869,symbol:"BONKZ"},
-            {ts:now-1500,name:"Jijo",mint:M2,side:"sell",sol:7.3,mcap_sol:410,mcap_usd:76834,symbol:"CATWIF"}]};
+      {id:4,ts:now-42,kind:"buy",mint:M1,symbol:"ZAPPY",name:"Zappy the Frog",mcap_sol:62,mcap_usd:11619,mcap_now_usd:18420,change:58.5,
+       kols:[{name:"Nova",sol:3.2,wins:14,closed:19,winrate:.74,trusted:true},{name:"Kairo",sol:1.5,wins:8,closed:12,winrate:.67}]},
+      {id:3,ts:now-900,kind:"buy",mint:M4,symbol:"LUMI",name:"Lumi Cat",mcap_sol:48,mcap_usd:8995,mcap_now_usd:7100,change:-21.1,
+       kols:[{name:"Kairo",sol:2.1,wins:8,closed:12,winrate:.67}]},
+      {id:2,ts:now-1500,kind:"exit",mint:M2,symbol:"WOBBLE",name:"Wobble Hat",mcap_sol:410,mcap_usd:76834,mcap_now_usd:52100,change:-32.2,
+       kols:[{name:"Kairo",sold_pct:1,result:4.81,closed:true}]},
+      {id:1,ts:now-3900,kind:"buy",mint:M3,symbol:"ORBIT",name:"Orbit Runner",mcap_sol:35,mcap_usd:6559,mcap_now_usd:null,change:null,
+       kols:[{name:"Nova",sol:2,wins:14,closed:19,winrate:.74,trusted:true}]}],
+    kols:[{name:"Nova",wallet:W1,trusted:true,copied:true,wins:14,closed:19,winrate:.74,profit:41.2,loss:9.8,pnl:31.4,open:2},
+          {name:"Kairo",wallet:W2,copied:true,wins:8,closed:12,winrate:.67,profit:19.5,loss:6.6,pnl:12.9,open:1},
+          {name:"Vex",wallet:W3,copied:true,wins:5,closed:8,winrate:.63,profit:7.4,loss:4.3,pnl:3.1,open:0},
+          {name:"Moro",wallet:W4,copied:false,wins:2,closed:7,winrate:.29,profit:2.1,loss:8.3,pnl:-6.2,open:3}],
+    trades:[{ts:now-42,name:"Nova",mint:M1,side:"buy",sol:3.2,mcap_sol:62,mcap_usd:11619,symbol:"ZAPPY"},
+            {ts:now-55,name:"Kairo",mint:M1,side:"buy",sol:1.5,mcap_sol:58,mcap_usd:10869,symbol:"ZAPPY"},
+            {ts:now-900,name:"Kairo",mint:M4,side:"buy",sol:2.1,mcap_sol:48,mcap_usd:8995,symbol:"LUMI"},
+            {ts:now-1500,name:"Kairo",mint:M2,side:"sell",sol:7.3,mcap_sol:410,mcap_usd:76834,symbol:"WOBBLE"},
+            {ts:now-2400,name:"Moro",mint:M2,side:"buy",sol:0.8,mcap_sol:130,mcap_usd:24362,symbol:"WOBBLE"}]};
 }
 </script>
 </body>
