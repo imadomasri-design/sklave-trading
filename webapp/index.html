@@ -325,7 +325,7 @@ function viewMarket(){
     <div class="coins">${list.map(c=>`<button class="crow" style="--glow:${coinColor(c.symbol)}" onclick="M.openChart('${esc(c.id)}')">
       ${coinIcon(c)}<div class="cn">${esc(c.symbol)}<small>${esc(c.name)}</small><small class="mcap">MC ${usd(c.mcap)}</small></div>${spark(c.spark)}
       <div class="cp">${price(c.price)}<br>${c.change24h!=null?`<span class="chg ${c.change24h>=0?"up":"down"}">${pct(c.change24h)}</span>`:""}</div></button>`).join("")}</div>`
-    + `<h2><span>SOL-Preis</span><small>für die Market-Cap-Umrechnung</small></h2><div class="stat" style="display:inline-block"><b>${data.status.sol_usd?price(data.status.sol_usd):"–"}</b></div>` + footer;
+    + footer;
 }
 
 function viewKols(){
