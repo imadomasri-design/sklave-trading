@@ -16,11 +16,11 @@
   :root{
     --bg:#05060a; --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.08); --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
     --text:#f3f6ff; --muted:#8b93a7; --dim:#5b6275;
-    --green:#ff8a1f; --green2:#ffd23d; --green-d:rgba(255,138,31,.15);
+    --green:#ff8a1f; --green2:#3dff9a; --green-d:rgba(255,138,31,.15);
     --pos:#3dff9a; --pos-d:rgba(61,255,154,.14);
     --violet:#8b5cf6; --pink:#ff3d9a;
     --red:#ff4d6d; --red-d:rgba(255,77,109,.15); --gold:#ffd166; --gold-d:rgba(255,209,102,.12);
-    --grad:linear-gradient(135deg,var(--green),var(--green2));
+    --grad:linear-gradient(135deg,#ff8a1f 0%,#ffc83d 45%,#3dff9a 100%);
     --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
     --disp:"Unbounded","Inter",system-ui,sans-serif;
     --top:env(safe-area-inset-top); --bot:env(safe-area-inset-bottom);
@@ -35,8 +35,8 @@
   .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
   .bgfx i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 18s ease-in-out infinite alternate}
   .bgfx i:nth-child(1){width:340px;height:340px;background:#ff7a00;top:-140px;right:-90px;opacity:.28}
-  .bgfx i:nth-child(2){width:300px;height:300px;background:var(--violet);top:35%;left:-160px;opacity:.25;animation-duration:24s}
-  .bgfx i:nth-child(3){width:260px;height:260px;background:#ffb000;bottom:-120px;right:-60px;opacity:.18;animation-duration:20s}
+  .bgfx i:nth-child(2){width:300px;height:300px;background:#1fd67a;top:35%;left:-160px;opacity:.2;animation-duration:24s}
+  .bgfx i:nth-child(3){width:260px;height:260px;background:#2bff8a;bottom:-120px;right:-60px;opacity:.18;animation-duration:20s}
   @keyframes float{to{transform:translate(40px,60px) scale(1.15)}}
   .bgfx::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
     background-size:34px 34px;mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 75%)}
@@ -50,7 +50,7 @@
     box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 6px 24px -4px rgba(255,138,31,.7)}
   .mark svg path{stroke-dasharray:40 14;animation:beat 1.6s linear infinite}
   @keyframes beat{to{stroke-dashoffset:-54}}
-  .wordmark{font:800 21px var(--disp);letter-spacing:.5px;background:linear-gradient(90deg,#fff 30%,var(--green) 70%,var(--green2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .wordmark{font:800 21px var(--disp);letter-spacing:.5px;background:linear-gradient(90deg,#ff8a1f,#ffc83d 50%,#3dff9a);-webkit-background-clip:text;background-clip:text;color:transparent}
   .pill{font:700 11px var(--mono);padding:7px 10px;border-radius:99px;background:var(--glass);border:1px solid var(--line);color:var(--muted);display:flex;gap:6px;align-items:center;letter-spacing:.5px}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
   .dot.on{background:var(--pos);box-shadow:0 0 10px var(--pos);animation:pulse 1.6s infinite}
@@ -77,7 +77,7 @@
 
   /* Hero: neuestes Signal */
   .hero{position:relative;border-radius:24px;padding:18px;margin-top:4px;overflow:hidden;
-    background:radial-gradient(120% 90% at 100% 0%,rgba(255,138,31,.24),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(139,92,246,.25),transparent 60%),rgba(255,255,255,.04);
+    background:radial-gradient(120% 90% at 100% 0%,rgba(255,138,31,.24),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(61,255,154,.2),transparent 60%),rgba(255,255,255,.04);
     border:1px solid rgba(255,138,31,.32);box-shadow:0 20px 60px -25px rgba(255,138,31,.5)}
   .hero.neg{border-color:rgba(255,77,109,.3);box-shadow:0 20px 60px -25px rgba(255,77,109,.45);
     background:radial-gradient(120% 90% at 100% 0%,rgba(255,77,109,.2),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(139,92,246,.25),transparent 60%),rgba(255,255,255,.04)}
