@@ -21,5 +21,3 @@
   "debug_raw": false,
   "db_path": "kol_trades.db"
 }
-  "telegram_bot_token": "7412345678:AAH...xyz",
-  "telegram_chat_id": "123456789",
