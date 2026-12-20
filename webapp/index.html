@@ -42,6 +42,19 @@
   .icon-btn.on{border-color:var(--green);background:var(--green-d)}
   .demo-badge{font:700 11px var(--mono);color:var(--gold);background:var(--gold-d);border:1px solid rgba(245,196,81,.3);padding:5px 8px;border-radius:7px}
 
+
+  .mkt{margin-top:16px}
+  .mkt h3{font-size:13px;color:var(--muted);font-weight:650;margin:0 0 8px;display:flex;justify-content:space-between}
+  .mrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+  .coin{flex:0 0 200px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+  .coin .ct{display:flex;align-items:center;gap:8px}
+  .coin .ci{width:26px;height:26px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font:800 10px var(--mono);color:var(--muted);flex:none;object-fit:cover}
+  .coin .cn{flex:1;min-width:0;font-weight:750;font-size:14px}
+  .coin .cn small{display:block;color:var(--muted);font-weight:500;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .coin .cp{font:800 17px var(--mono);margin-top:8px;letter-spacing:-.4px}
+  .coin .cm{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);margin-top:2px}
+  .coin .cm b{font:700 12.5px var(--mono);color:var(--text)}
+  .coin svg{display:block;width:100%;height:34px;margin-top:6px}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 14px}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
   .stat b{display:block;font:800 20px var(--mono);letter-spacing:-.5px}
@@ -146,6 +159,7 @@
 </header>
 
 <div class="wrap">
+  <section class="mkt" id="mkt" hidden><h3><span>Krypto-Markt · live</span><span id="mkt-t"></span></h3><div class="mrow" id="mrow"></div></section>
   <div class="stats">
     <div class="stat"><b id="s-sig">–</b><small>Kauf-Signale 24h</small></div>
     <div class="stat"><b id="s-avg">–</b><small>Ø seit Signal</small></div>
@@ -294,10 +308,34 @@ function viewLogin(msg){
 }
 window.login = k => { key=k.trim(); store.set("kol_key", key); err=null; needLogin=false; load(); };
 
+
+function price(v){ if(v==null) return "–"; if(v>=1000) return "$"+v.toLocaleString("en-US",{maximumFractionDigits:0}); if(v>=1) return "$"+v.toFixed(2); return "$"+v.toPrecision(3); }
+function bigUsd(v){ if(v==null) return "–"; if(v>=1e12) return "$"+(v/1e12).toFixed(2)+"T"; if(v>=1e9) return "$"+(v/1e9).toFixed(1)+"B"; return usd(v); }
+function spark(pts){
+  if(!pts||pts.length<2) return "";
+  const mn=Math.min(...pts), mx=Math.max(...pts), r=(mx-mn)||1, w=176, h=34;
+  const d=pts.map((v,i)=>`${(i/(pts.length-1)*w).toFixed(1)},${(h-2-(v-mn)/r*(h-4)).toFixed(1)}`).join(" ");
+  const c=pts[pts.length-1]>=pts[0]?"var(--green)":"var(--red)";
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${d}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+function renderMarket(){
+  const list=(data&&data.majors)||[];
+  $("#mkt").hidden=!list.length;
+  if(!list.length) return;
+  $("#mrow").innerHTML=list.map(c=>{
+    const ch=c.change24h;
+    const ico=c.image?`<img class="ci" src="${esc(c.image)}" alt="" onerror="this.outerHTML='<span class=ci>${esc(c.symbol.slice(0,3))}</span>'">`:`<span class="ci">${esc(c.symbol.slice(0,3))}</span>`;
+    return `<div class="coin"><div class="ct">${ico}<div class="cn">${esc(c.symbol)}<small>${esc(c.name)}</small></div>${ch!=null?`<span class="chg ${ch>=0?"up":"down"}">${ch>=0?"+":""}${ch.toFixed(1)}%</span>`:""}</div>
+      <div class="cp">${price(c.price)}</div>
+      <div class="cm"><span>Market Cap</span><b>${bigUsd(c.mcap)}</b></div>${spark(c.spark)}</div>`;}).join("");
+  $("#mkt-t").textContent="24h · Verlauf 7 Tage";
+}
+
 function render(){
   const show = !needLogin && !err;
   $(".stats").style.display = show ? "" : "none";
   $(".controls").style.display = show ? "" : "none";
+  if(!show) $("#mkt").hidden=true; else renderMarket();
   if(needLogin){ $("#main").innerHTML = viewLogin(needLogin===true?null:needLogin); return; }
   if(err){ $("#main").innerHTML = `<div class="err">${esc(err.error)}${err.user_id?`<div class="ca" onclick="app.copy('${err.user_id}','ID')"><span>${err.user_id}</span>📋</div>`:""}</div>`; return; }
   if(!data) return;
@@ -346,6 +384,7 @@ if(DEMO) $("#demo").hidden=false;
 load(); setInterval(load, 5000);
 
 // ---------- Demo-Daten (erfunden, nur mit ?demo) ----------
+function wave(n,base,amp,dir){ const a=[]; let v=base; for(let i=0;i<n;i++){ v=base*(1+dir*amp/100*i/n+Math.sin(i*0.7)*amp/300+Math.sin(i*0.23)*amp/200); a.push(v);} return a; }
 function demoData(){
   const now=Date.now()/1000;
   const M1="7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmpump", M2="9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
@@ -362,6 +401,13 @@ function demoData(){
        kols:[{name:"Kairo",sold_pct:1,result:4.81,closed:true}]},
       {id:1,ts:now-3900,kind:"buy",mint:M3,symbol:"ORBIT",name:"Orbit Runner",mcap_sol:35,mcap_usd:6559,mcap_now_usd:null,change:null,
        kols:[{name:"Nova",sol:2,wins:14,closed:19,winrate:.74,trusted:true}]}],
+    majors:[
+      {id:"bitcoin",symbol:"BTC",name:"Bitcoin",price:97250,mcap:1.93e12,change24h:1.8,spark:wave(42,96000,2.2,1)},
+      {id:"ethereum",symbol:"ETH",name:"Ethereum",price:3410,mcap:4.11e11,change24h:-0.9,spark:wave(42,3450,3,-1)},
+      {id:"solana",symbol:"SOL",name:"Solana",price:187.4,mcap:9.1e10,change24h:3.4,spark:wave(42,180,4,1)},
+      {id:"binancecoin",symbol:"BNB",name:"BNB",price:702,mcap:1.02e11,change24h:0.6,spark:wave(42,698,1.5,1)},
+      {id:"ripple",symbol:"XRP",name:"XRP",price:2.31,mcap:1.33e11,change24h:-2.1,spark:wave(42,2.38,5,-1)},
+      {id:"dogecoin",symbol:"DOGE",name:"Dogecoin",price:0.342,mcap:5.0e10,change24h:4.9,spark:wave(42,0.32,6,1)}],
     kols:[{name:"Nova",wallet:W1,trusted:true,copied:true,wins:14,closed:19,winrate:.74,profit:41.2,loss:9.8,pnl:31.4,open:2},
           {name:"Kairo",wallet:W2,copied:true,wins:8,closed:12,winrate:.67,profit:19.5,loss:6.6,pnl:12.9,open:1},
           {name:"Vex",wallet:W3,copied:true,wins:5,closed:8,winrate:.63,profit:7.4,loss:4.3,pnl:3.1,open:0},

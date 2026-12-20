@@ -52,6 +52,7 @@ DEFAULTS = {
     "dashboard_user_ids": [],      # Telegram-IDs, die das Dashboard sehen dürfen
     "dashboard_url": "",           # optional eigene HTTPS-Adresse statt Cloudflare-Tunnel
     "dashboard_password": "",      # Passwort für den Zugang im normalen Browser (mind. 8 Zeichen)
+    "market_coins": ["bitcoin", "ethereum", "solana", "binancecoin", "ripple", "dogecoin", "cardano", "tron"],
     "debug_raw": False,            # rohe Nachrichten ausgeben (zum Prüfen der Felder)
     "db_path": "kol_trades.db",
 }
@@ -262,6 +263,32 @@ class Market:
     def __init__(self):
         self.sol_usd = None
         self.tokens = {}  # mint -> {mcap_usd, price_usd, symbol, name, image, ts}
+        self.majors = []  # große Coins (BTC, ETH, SOL …) für die Website
+
+    def _fetch_majors(self, ids):
+        url = ("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&sparkline=true"
+               "&price_change_percentage=24h&ids=" + ",".join(ids))
+        out = []
+        for c in http_json(url, timeout=15):
+            spark = (c.get("sparkline_in_7d") or {}).get("price") or []
+            step = max(1, len(spark) // 42)
+            out.append({
+                "id": c.get("id"), "symbol": (c.get("symbol") or "").upper(), "name": c.get("name"),
+                "image": c.get("image"), "price": c.get("current_price"), "mcap": c.get("market_cap"),
+                "change24h": c.get("price_change_percentage_24h"), "rank": c.get("market_cap_rank"),
+                "spark": [round(v, 6) for v in spark[::step]],
+            })
+        order = {cid: i for i, cid in enumerate(ids)}
+        return sorted(out, key=lambda c: order.get(c["id"], 99))
+
+    async def refresh_majors(self, ids):
+        try:
+            self.majors = await asyncio.to_thread(self._fetch_majors, ids)
+            sol = next((c for c in self.majors if c["id"] == "solana"), None)
+            if sol and sol.get("price"):
+                self.sol_usd = float(sol["price"])
+        except Exception as e:  # noqa: BLE001
+            log(f"Krypto-Kurse nicht abrufbar: {e}")
 
     def _fetch_sol(self):
         try:
@@ -497,13 +524,18 @@ class KolBot:
             "status": {"connected": self.connected, "kols": len(self.names),
                        "copied": sum(1 for k in kols if k["copied"]), "uptime": time.time() - self.started,
                        "sol_usd": sol_usd, "now": time.time()},
-            "signals": signals, "kols": kols, "trades": trades,
+            "signals": signals, "kols": kols, "trades": trades, "majors": self.market.majors,
         }
 
     # ---- Hintergrund-Aufgaben -------------------------------------------- #
     async def market_loop(self):
+        n = 0
         while True:
-            await self.market.refresh_sol()
+            if self.cfg["market_coins"] and n % 2 == 0:
+                await self.market.refresh_majors(self.cfg["market_coins"])
+            if not self.market.majors:
+                await self.market.refresh_sol()
+            n += 1
             mints = [r[0] for r in self.store.db.execute(
                 "SELECT DISTINCT mint FROM signal_log WHERE ts > ? ORDER BY id DESC LIMIT 60",
                 (time.time() - 48 * 3600,))]

@@ -21,6 +21,7 @@
   "dashboard": true,
   "dashboard_user_ids": [],
   "dashboard_password": "",
+  "market_coins": ["bitcoin", "ethereum", "solana", "binancecoin", "ripple", "dogecoin", "cardano", "tron"],
   "debug_raw": false,
   "db_path": "kol_trades.db"
 }
