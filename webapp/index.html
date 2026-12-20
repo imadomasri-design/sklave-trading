@@ -334,7 +334,8 @@ function renderMarket(){
     return `<div class="coin" style="--glow:${col}"><div class="ct">${ico}<div class="cn">${esc(c.symbol)}<small>${esc(c.name)}</small></div>${ch!=null?`<span class="chg ${ch>=0?"up":"down"}">${ch>=0?"+":""}${ch.toFixed(1)}%</span>`:""}</div>
       <div class="cp">${price(c.price)}</div>
       <div class="cm"><span>Market Cap</span><b>${bigUsd(c.mcap)}</b></div>${spark(c.spark)}</div>`;}).join("");
-  $("#mkt-t").textContent="24h · Verlauf 7 Tage";
+  $("#mkt-t").textContent= DEMO ? "⚠️ Beispielwerte – keine echten Kurse" : "24h · Verlauf 7 Tage";
+  $("#mkt h3 span").textContent = DEMO ? "Krypto-Markt · Demo" : "Krypto-Markt · live";
 }
 
 function render(){
