@@ -140,6 +140,20 @@
     background:var(--text);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:99px;transition:all .25s;z-index:50}
   #toast.show{transform:translate(-50%,0);opacity:1}
 
+
+  .coin{cursor:pointer;transition:border-color .15s,transform .1s} .coin:hover{border-color:var(--line2)} .coin:active{transform:scale(.98)}
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal[hidden]{display:none}
+  .sheet{width:min(1000px,100%);height:min(680px,calc(100vh - 32px));background:var(--card);border:1px solid var(--line2);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+  .sheet .sh{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .sheet .sh .ci{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 10.5px var(--mono);color:#fff;object-fit:cover}
+  .sheet .sh .nm{flex:1;min-width:0;font-weight:750} .sheet .sh .nm small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+  .sheet .sh .pr{text-align:right;font:800 16px var(--mono)}
+  .sheet .cb{flex:1;position:relative;background:#0f0f0f}
+  .sheet .cb > div{position:absolute;inset:0}
+  .sheet .note{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px;font-size:14px}
+  .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:18px;line-height:1}
+  @media (max-width:640px){ .modal{padding:0;align-items:flex-end} .sheet{height:88vh;border-radius:18px 18px 0 0} }
   @media (max-width:640px){
     .stats{grid-template-columns:repeat(2,1fr)}
     .grid{grid-template-columns:1fr}
@@ -190,6 +204,12 @@
     Memecoins sind extrem riskant – die meisten verlieren fast ihren ganzen Wert, oft innerhalb von Minuten.
     Vergangene Gewinne eines KOLs sagen nichts über zukünftige aus. <b>Do your own research</b> und investiere nur Geld, dessen Verlust du verkraften kannst.
   </footer>
+</div>
+<div class="modal" id="cm" hidden onclick="if(event.target===this)closeChart()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Live-Chart">
+    <div class="sh"><span id="cm-ico"></span><div class="nm" id="cm-nm"></div><div class="pr" id="cm-pr"></div><button class="x" onclick="closeChart()" aria-label="Schließen">✕</button></div>
+    <div class="cb"><div id="tvc"></div><div class="note" id="cm-note" hidden></div></div>
+  </div>
 </div>
 <div id="toast"></div>
 
@@ -331,10 +351,10 @@ function renderMarket(){
     const ch=c.change24h;
     const col=coinColor(c.symbol);
     const ico=c.image?`<img class="ci" src="${esc(c.image)}" alt="${esc(c.symbol)}" onerror="this.outerHTML=&quot;${badge(c.symbol,col)}&quot;">`:badge(c.symbol,col);
-    return `<div class="coin" style="--glow:${col}"><div class="ct">${ico}<div class="cn">${esc(c.symbol)}<small>${esc(c.name)}</small></div>${ch!=null?`<span class="chg ${ch>=0?"up":"down"}">${ch>=0?"+":""}${ch.toFixed(1)}%</span>`:""}</div>
+    return `<div class="coin" style="--glow:${col}" onclick="openChart('${esc(c.id)}')" title="Live-Chart öffnen"><div class="ct">${ico}<div class="cn">${esc(c.symbol)}<small>${esc(c.name)}</small></div>${ch!=null?`<span class="chg ${ch>=0?"up":"down"}">${ch>=0?"+":""}${ch.toFixed(1)}%</span>`:""}</div>
       <div class="cp">${price(c.price)}</div>
       <div class="cm"><span>Market Cap</span><b>${bigUsd(c.mcap)}</b></div>${spark(c.spark)}</div>`;}).join("");
-  $("#mkt-t").textContent= DEMO ? "⚠️ Beispielwerte – keine echten Kurse" : "24h · Verlauf 7 Tage";
+  $("#mkt-t").textContent= DEMO ? "⚠️ Beispielwerte – keine echten Kurse" : "24h · Klick = Live-Chart";
   $("#mkt h3 span").textContent = DEMO ? "Krypto-Markt · Demo" : "Krypto-Markt · live";
 }
 
@@ -376,6 +396,36 @@ async function load(){
   render();
   if(data) seen=new Set(data.signals.map(s=>s.id));
 }
+
+// ---------- Live-Chart (TradingView) ----------
+let tvLoad=null;
+function loadTV(){ if(window.TradingView) return Promise.resolve(); if(tvLoad) return tvLoad;
+  tvLoad=new Promise((ok,bad)=>{ const sc=document.createElement("script"); sc.src="https://s3.tradingview.com/tv.js"; sc.onload=ok; sc.onerror=()=>{tvLoad=null;bad();}; document.head.appendChild(sc); });
+  return tvLoad; }
+const TV_SYMBOL={USDT:"BINANCE:USDCUSDT",USDC:"BINANCE:USDCUSDT"};
+function tvSymbol(sym){ return TV_SYMBOL[sym] || "BINANCE:"+sym+"USDT"; }
+async function openChart(id){
+  const c=(data?.majors||[]).find(x=>x.id===id); if(!c) return;
+  haptic();
+  const col=coinColor(c.symbol);
+  $("#cm-ico").innerHTML = c.image ? `<img class="ci" src="${esc(c.image)}" alt="" onerror="this.outerHTML=&quot;${badge(c.symbol,col)}&quot;">` : badge(c.symbol,col);
+  $("#cm-nm").innerHTML = `${esc(c.name)}<small>${esc(c.symbol)} · Market Cap ${bigUsd(c.mcap)}</small>`;
+  $("#cm-pr").innerHTML = `${price(c.price)}${c.change24h!=null?`<br><span class="chg ${c.change24h>=0?"up":"down"}">${c.change24h>=0?"+":""}${c.change24h.toFixed(1)}%</span>`:""}`;
+  $("#tvc").innerHTML=""; const note=$("#cm-note"); note.hidden=true;
+  $("#cm").hidden=false; document.body.style.overflow="hidden";
+  try{
+    await loadTV();
+    new TradingView.widget({container_id:"tvc",symbol:tvSymbol(c.symbol),interval:"60",autosize:true,theme:"dark",style:"1",
+      locale:"de_DE",timezone:"Europe/Berlin",toolbar_bg:"#111915",hide_side_toolbar:innerWidth<700,allow_symbol_change:true,withdateranges:true});
+  }catch(e){
+    note.hidden=false;
+    note.innerHTML = DEMO ? "📈 Der Live-Chart von TradingView lädt nur auf deiner echten Website.<br>In dieser Vorschau sind keine externen Inhalte erlaubt."
+                          : "Chart konnte nicht geladen werden. Prüfe deine Internetverbindung.";
+  }
+}
+function closeChart(){ $("#cm").hidden=true; $("#tvc").innerHTML=""; document.body.style.overflow=""; }
+addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#cm").hidden) closeChart(); });
+window.openChart=openChart; window.closeChart=closeChart;
 
 // ---------- Bedienung ----------
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
